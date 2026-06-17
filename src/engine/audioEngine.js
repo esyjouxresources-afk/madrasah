@@ -1,6 +1,8 @@
 // Audio Engine — Quran recitation audio via Islamic Network CDN
 // Free, no API key needed
 
+import { getGlobalAyahNumber } from '../data/ayahOffsets'
+
 export const RECITERS = [
   {
     id:      'ar.alafasy',
@@ -42,11 +44,12 @@ export const RECITERS = [
 export const DEFAULT_RECITER = RECITERS[0].id
 
 // Build CDN audio URL for a single ayah
-// Format: surah (3 digits) + ayah (3 digits) = 6-digit filename
+// CDN format: https://cdn.islamic.network/quran/audio/{bitrate}/{edition}/{globalAyahNumber}.mp3
+// globalAyahNumber is 1-6236, counted across the WHOLE Quran (not per-surah padded digits)
 export function getAyahAudioUrl(surahNumber, ayahNumber, reciterId = DEFAULT_RECITER) {
-  const s = String(surahNumber).padStart(3, '0')
-  const a = String(ayahNumber).padStart(3, '0')
-  return `https://cdn.islamic.network/quran/audio/128/${reciterId}/${s}${a}.mp3`
+  const globalNumber = getGlobalAyahNumber(surahNumber, ayahNumber)
+  if (!globalNumber) return null
+  return `https://cdn.islamic.network/quran/audio/128/${reciterId}/${globalNumber}.mp3`
 }
 
 // Get/set reciter preference in localStorage
