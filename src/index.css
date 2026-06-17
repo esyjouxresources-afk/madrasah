@@ -1,0 +1,35 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html, body, #root {
+    height: 100%;
+    background-color: #0F1E17;
+  }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overscroll-behavior: none;
+  }
+
+  /* Arabic text */
+  .arabic {
+    font-family: 'Amiri', serif;
+    direction: rtl;
+    line-height: 2;
+  }
+}
+
+@layer utilities {
+  .safe-bottom { padding-bottom: env(safe-area-inset-bottom, 16px); }
+  .safe-top    { padding-top: env(safe-area-inset-top, 0px); }
+
+  /* Subtle scroll */
+  .scroll-thin::-webkit-scrollbar { width: 3px; }
+  .scroll-thin::-webkit-scrollbar-thumb { background: rgba(201,146,42,0.3); border-radius: 4px; }
+
+  /* Quran verse glow */
+  .verse-glow { text-shadow: 0 0 24px rgba(201,146,42,0.25); }
+}
