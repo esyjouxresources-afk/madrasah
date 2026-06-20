@@ -16,10 +16,10 @@ const VIEW = {
   COMPLETE:  'complete',
 }
 
-export default function Session({ surah, ayahs, onHome, onContinue }) {
+export default function Session({ surah, ayahs, startIndex = 0, onHome, onContinue }) {
   const { t, lang } = useLang()
   const [view, setView]               = useState(VIEW.TECHNIQUE)
-  const [currentIndex, setCurrentIndex] = useState(0)
+  const [currentIndex, setCurrentIndex] = useState(startIndex)
   const [techniques, setTechniques]   = useState({})   // ayahNumber -> technique id
   const [completedAyah, setCompleted] = useState(null) // ayah pending SRS rating
   const [ayahDuration, setDuration]   = useState(0)

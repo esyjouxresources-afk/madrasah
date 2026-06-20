@@ -15,6 +15,7 @@ export default function App() {
   const [screen, setScreen]          = useState('loading')
   const [selectedSurah, setSelected] = useState(null)
   const [sessionAyahs, setSessionAyahs] = useState([])
+  const [startIndex, setStartIndex] = useState(0)
 
   useEffect(() => {
     async function init() {
@@ -31,9 +32,10 @@ export default function App() {
     setScreen('surah-detail')
   }
 
-  function handleStartSession(surah, ayahs) {
+  function handleStartSession(surah, ayahs, resumeIndex = 0) {
     setSelected(surah)
     setSessionAyahs(ayahs)
+    setStartIndex(resumeIndex)
     setScreen('session')
   }
 
@@ -77,6 +79,7 @@ export default function App() {
         <Session
           surah={selectedSurah}
           ayahs={sessionAyahs}
+          startIndex={startIndex}
           onHome={() => navigate('home')}
           onContinue={() => navigate('browse')}
         />

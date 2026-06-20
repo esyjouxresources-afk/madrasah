@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import { getLengthCategory, estimateTime } from '../data/surahs'
 import { getSurahCached } from '../data/quranApi'
 import { decideTechnique, TECHNIQUE_META, TECHNIQUES } from '../engine/techniqueEngine'
-import { getProfile, getTechniqueStats } from '../db/madrasahDB'
+import { getProfile, getTechniqueStats, getSurahProgress } from '../db/madrasahDB'
 import { useLang } from '../context/LangContext'
 import LangToggle from '../components/LangToggle'
 
@@ -15,12 +15,33 @@ export default function SurahDetail({ surah, onStart, onBack }) {
   const [loading, setLoading]       = useState(true)
   const [ayahs, setAyahs]           = useState([])
   const [techSummary, setTechSummary] = useState([])
+  const [memorisedCount, setMemorisedCount] = useState(0)
+  const [resumeIndex, setResumeIndex] = useState(0)
 
   useEffect(() => {
     async function load() {
       try {
-        const [data, p] = await Promise.all([getSurahCached(surah.number), getProfile()])
+        const [data, p, progress] = await Promise.all([
+          getSurahCached(surah.number),
+          getProfile(),
+          getSurahProgress(surah.number),
+        ])
         setAyahs(data.ayahs)
+
+        const memorisedSet = new Set(
+          progress.filter(a => a.status === 'memorised').map(a => a.ayahNumber)
+        )
+        let firstUnmemorised = 0
+        for (let i = 0; i < data.ayahs.length; i++) {
+          if (memorisedSet.has(data.ayahs[i].numberInSurah)) {
+            firstUnmemorised = i + 1
+          } else {
+            break
+          }
+        }
+        setMemorisedCount(memorisedSet.size)
+        setResumeIndex(Math.min(firstUnmemorised, data.ayahs.length - 1))
+
         const stats = {}
         for (const tk of [TECHNIQUES.LINK_2020, TECHNIQUES.DISTRIB_6446, TECHNIQUES.CHUNK_3X3]) {
           stats[tk] = await getTechniqueStats(tk)
@@ -95,12 +116,32 @@ export default function SurahDetail({ surah, onStart, onBack }) {
           </div>
         )}
 
+        {!loading && memorisedCount > 0 && (
+          <div className="bg-gold/10 border border-gold/30 rounded-2xl p-4 mb-4 flex items-center gap-3">
+            <span className="text-2xl">📍</span>
+            <div>
+              <p className="text-gold text-sm font-semibold">
+                {lang === 'bm'
+                  ? `${memorisedCount} daripada ${surah.ayahs} ayat dihafaz`
+                  : `${memorisedCount} of ${surah.ayahs} ayahs memorised`}
+              </p>
+              <p className="text-parch/60 text-xs mt-0.5">
+                {lang === 'bm'
+                  ? `Akan sambung dari Ayat ${resumeIndex + 1}`
+                  : `Will resume from Ayah ${resumeIndex + 1}`}
+              </p>
+            </div>
+          </div>
+        )}
+
         {!loading && ayahs.length > 0 && (
           <div className="mb-4">
             <p className="text-gold text-xs font-semibold tracking-widest uppercase mb-2">{T.previewTitle}</p>
             <div className="bg-forest-dark border border-gold/20 rounded-2xl p-5">
-              <p className="arabic text-white text-xl text-right leading-loose verse-glow">{ayahs[0].text}</p>
-              <p className="text-muted text-xs mt-2 text-right">{T.ayahOf(surah.ayahs)}</p>
+              <p className="arabic text-white text-xl text-right leading-loose verse-glow">{ayahs[resumeIndex]?.text}</p>
+              <p className="text-muted text-xs mt-2 text-right">
+                {lang === 'bm' ? `Ayat ${resumeIndex + 1} daripada ${surah.ayahs}` : `Ayah ${resumeIndex + 1} of ${surah.ayahs}`}
+              </p>
             </div>
           </div>
         )}
@@ -120,9 +161,11 @@ export default function SurahDetail({ surah, onStart, onBack }) {
       </div>
 
       <div className="fixed bottom-0 left-0 right-0 px-5 pb-8 pt-4 bg-gradient-to-t from-forest-dark to-transparent">
-        <button onClick={() => onStart(surah, ayahs)} disabled={loading || !ayahs.length}
+        <button onClick={() => onStart(surah, ayahs, resumeIndex)} disabled={loading || !ayahs.length}
           className="w-full bg-gold text-forest-dark font-bold py-4 rounded-2xl text-base disabled:opacity-40 active:scale-95 transition-all">
-          {T.beginBtn}
+          {memorisedCount > 0
+            ? (lang === 'bm' ? `Sambung Hafazan →` : `Continue Memorisation →`)
+            : T.beginBtn}
         </button>
       </div>
     </div>
